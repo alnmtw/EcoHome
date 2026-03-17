@@ -1,0 +1,91 @@
+erDiagram
+    %% User and Roles
+    USER {
+        ObjectId _id PK
+        string email UK
+        string password "Hashed"
+        string role "citizen, commercial, admin, driver"
+        boolean active
+        string ward FK "Refers to WARD name"
+        string name
+        string phone
+        string address
+        datetime created_at
+    }
+
+    %% Pickup Requests
+    PICKUP_REQUEST {
+        ObjectId _id PK
+        string email FK "Refers to USER email"
+        string address
+        string waste_type
+        datetime preferred_date
+        string notes
+        string status "Pending, In Progress, Completed"
+        string payment_status "unpaid, paid"
+        float amount_paid
+        string payment_method
+        datetime payment_date
+        string driver_email FK "Refers to USER (Driver) email"
+        string ward FK "Refers to WARD name"
+        boolean is_recurring
+        float commission_earned
+    }
+
+    %% Wards and Localities
+    WARD {
+        ObjectId _id PK
+        string name
+        string area_code UK
+        string locality FK "Refers to LOCALITY name"
+    }
+
+    LOCALITY {
+        ObjectId _id PK
+        string name UK
+        string pincode
+    }
+
+    %% Reports and Support
+    REPORT {
+        ObjectId _id PK
+        string ward FK "Refers to WARD name"
+        string description
+        string location
+        string email FK "Refers to USER email"
+    }
+
+    CONTACT {
+        ObjectId _id PK
+        string subject
+        string message
+        string email FK "Refers to USER email"
+    }
+
+    %% Auth Verification
+    VERIFICATION {
+        ObjectId _id PK
+        string email FK "Refers to USER email"
+        string type "register, reset"
+        string code
+        datetime created_at
+    }
+
+    %% System Configuration
+    CONFIG {
+        string _id PK "global_settings"
+        float driver_commission
+    }
+
+    %% Relationships
+    USER ||--o{ PICKUP_REQUEST : "Creates"
+    USER ||--o{ REPORT : "Submits"
+    USER ||--o{ CONTACT : "Sends"
+    USER ||--o| VERIFICATION : "Verifies"
+    USER }|..|{ WARD : "Lives in (by Name)"
+
+    WARD ||--o{ PICKUP_REQUEST : "Contains"
+    WARD ||--o{ REPORT : "Contains"
+    LOCALITY ||--o{ WARD : "Contains (by Name)"
+
+    USER ||--o{ PICKUP_REQUEST : "Assigned Driver (by Email)"
